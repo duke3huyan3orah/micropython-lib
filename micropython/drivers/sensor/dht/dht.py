@@ -41,7 +41,9 @@ class DHT22(DHTBase):
         return (self.buf[0] << 8 | self.buf[1]) * 0.1
 
     def temperature(self):
-        t = ((self.buf[2] & 0x7F) << 8 | self.buf[3]) * 0.1
-        if self.buf[2] & 0x80:
-            t = -t
-        return t
+        # The 16-bit temperature is a two's complement value in 0.1 degree units,
+        # so below zero it counts down from 0xFFFF rather than using a sign bit.
+        t = self.buf[2] << 8 | self.buf[3]
+        if t & 0x8000:
+            t -= 0x10000
+        return t * 0.1
