@@ -90,7 +90,9 @@ export MICROPYPATH
         )
 
     # Add a `micropython` binary in $PATH pointing to this binary.
-    if hasattr(sys, "executable"):
+    # `sys.executable` is an empty string on ports which cannot report it, and
+    # copying from an empty path fails, so only copy when there is a path.
+    if getattr(sys, "executable", ""):
         os.system("cp {} {}".format(sys.executable, venv_bin_path + os.sep + "micropython"))
 
     install_mip(venv_lib_path)
